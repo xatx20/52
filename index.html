@@ -7,7 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
-  
+
   body {
 	font-family: 'Noto Serif SC', serif;
 	background-color: #F7F0E6;
@@ -15,7 +15,7 @@
 	margin: 0;
 	padding: 0;
   }
-  
+
   .hero-bg {
 	background-image: url('https://images.unsplash.com/photo-1614624532983-4ce03382d63d?q=80&w=2000&auto=format&fit=crop');
 	background-size: cover;
@@ -28,7 +28,7 @@
 	inset: 0;
 	background: linear-gradient(to right, rgba(74,48,24,0.85) 0%, rgba(74,48,24,0.4) 40%, transparent 100%);
   }
- 
+
   .seal {
 	background: #C02C2C;
 	color: #FFF;
@@ -41,14 +41,14 @@
 	border: 2px solid #FFF;
 	box-shadow: 0 2px 4px rgba(0,0,0,0.3);
   }
-  
+
   .glass-panel {
 	background: rgba(255, 250, 240, 0.85);
 	backdrop-filter: blur(8px);
 	border: 1px solid rgba(224, 213, 184, 0.6);
 	box-shadow: 0 4px 15px rgba(74, 30, 24, 0.05);
   }
-  
+
   .res-card {
 	background: #FFFAF0;
 	border: 1px solid #E0D5B8;
@@ -59,21 +59,42 @@
 	box-shadow: 0 4px 12px rgba(192, 44, 44, 0.1);
 	transform: translateY(-2px);
   }
-  
-  .btn-red {
-	background: #C02C2C;
-	color: #FFF;
-	transition: 0.2s;
-  }
+
+  .btn-red { background: #C02C2C; color: #FFF; transition: 0.2s; }
   .btn-red:hover { background: #A02020; }
-  
-  .btn-gold {
-	background: #D49A45;
-	color: #FFF;
-	transition: 0.2s;
-  }
+  .btn-gold { background: #D49A45; color: #FFF; transition: 0.2s; }
   .btn-gold:hover { background: #B87A25; }
-  
+
+  /* 领取🧧按钮特效 */
+  .btn-coupon { position: relative; overflow: hidden; animation: breathe 1.8s ease-in-out infinite; }
+  .btn-coupon .emo { display: inline-block; animation: shake 2.4s ease-in-out infinite; }
+  .btn-coupon::after {
+	content: '';
+	position: absolute;
+	top: 0; left: -120%;
+	width: 60%; height: 100%;
+	background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+	transform: skewX(-20deg);
+	animation: shine 3s ease-in-out infinite;
+  }
+  @keyframes breathe {
+	0%,100% { box-shadow: 0 0 6px rgba(192,44,44,0.4); transform: scale(1); }
+	50%     { box-shadow: 0 0 16px rgba(192,44,44,0.8); transform: scale(1.04); }
+  }
+  @keyframes shine {
+	0% { left: -120%; } 60% { left: 160%; } 100% { left: 160%; }
+  }
+  @keyframes shake {
+	0%,70%,100% { transform: rotate(0); }
+	75% { transform: rotate(-14deg); }
+	80% { transform: rotate(12deg); }
+	85% { transform: rotate(-8deg); }
+	90% { transform: rotate(6deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+	.btn-coupon, .btn-coupon .emo, .btn-coupon::after { animation: none; }
+  }
+
   .petal {
 	position: fixed;
 	top: -20px;
@@ -83,9 +104,23 @@
 	border-radius: 50% 0 50% 0;
 	opacity: 0.6;
   }
-  @keyframes fall {
-	to { transform: translateY(100vh) rotate(360deg); }
+  @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+
+  #toast {
+	position: fixed;
+	left: 50%; bottom: 80px;
+	transform: translateX(-50%) translateY(10px);
+	background: rgba(74,48,24,0.92);
+	color: #FFF;
+	padding: 8px 18px;
+	border-radius: 20px;
+	font-size: 13px;
+	opacity: 0;
+	pointer-events: none;
+	transition: all 0.25s;
+	z-index: 99;
   }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -118,35 +153,43 @@
 
 <!-- 主体内容 -->
 <div class="flex-1 px-5 py-5 max-w-6xl mx-auto w-full -mt-10 relative z-20">
-  
-  <!-- 外卖红包 -->
-  <div class="glass-panel rounded-xl p-4 mb-4 flex flex-wrap gap-4 items-center justify-between">
-	<div class="flex items-center gap-3">
-	  <div class="bg-[#D49A45] text-white p-2 rounded-lg">🛡</div>
-	  <div>
-		<div class="font-bold text-[#4A3018]">每日外卖红包</div>
-		<div class="text-xs text-[#666]">美团｜饿了么｜淘宝闪购</div>
+
+  <!-- 双入口 -->
+  <div class="grid md:grid-cols-2 gap-4 mb-4">
+	<!-- 外卖红包 -->
+	<div class="glass-panel rounded-xl p-4 flex items-center justify-between gap-3">
+	  <div class="flex items-center gap-3">
+		<div class="bg-[#D49A45] text-white w-10 h-10 rounded-lg flex items-center justify-center text-xl">🧧</div>
+		<div>
+		  <div class="font-bold text-[#4A3018]">每日外卖红包</div>
+		  <div class="text-xs text-[#C02C2C] font-bold mt-0.5">🔥 今日红包已更新 · 最高减20元</div>
+		  <div class="text-xs text-[#666]">美团｜饿了么｜淘宝闪购</div>
+		</div>
 	  </div>
+	  <a href="http://tbm20.cn" target="_blank" class="btn-coupon btn-red px-6 py-2 rounded-lg text-sm font-bold shadow-md whitespace-nowrap self-center">
+		领取<span class="emo">🧧</span>
+	  </a>
 	</div>
-	<a href="http://tbm20.cn" target="_blank" class="btn-red px-6 py-2 rounded-lg text-sm font-bold shadow-md">去领券</a>
+
+	<!-- 每日资源更新汇总 -->
+	<div class="glass-panel rounded-xl p-4 flex items-center justify-between gap-3">
+	  <div class="flex items-center gap-3">
+		<div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-base" style="background:linear-gradient(135deg,#C02C2C,#8E1F1F);box-shadow:0 2px 6px rgba(192,44,44,.35);letter-spacing:1px">聚宝</div>
+		<div>
+		  <div class="font-bold text-[#C02C2C]">每日资源更新汇总</div>
+		  <div class="text-xs text-[#C02C2C] font-bold mt-0.5">⚡ 永久有效 · 珍贵资源速存</div>
+		</div>
+	  </div>
+	  <a href="https://link3.cc/love77" target="_blank" class="btn-red px-6 py-2 rounded-lg text-sm font-bold shadow-md whitespace-nowrap self-center">
+		领取
+	  </a>
+	</div>
   </div>
 
-  <!-- 每日资源更新汇总 -->
-  <div class="glass-panel rounded-xl p-4 mb-6 flex flex-wrap gap-4 items-center justify-between">
-	<div class="flex items-center gap-3">
-	  <div class="seal w-10 h-10 text-sm !rounded-full">聚宝</div>
-	  <div>
-		<div class="font-bold text-[#C02C2C]">每日资源更新汇总</div>
-		<div class="text-xs text-[#666]">学习资料、软件工具、模板素材持续整理</div>
-	  </div>
-	</div>
-	<a href="https://link3.cc/love77" target="_blank" class="btn-red px-6 py-2 rounded-lg text-sm font-bold shadow-md">领取</a>
-  </div>
-
-  <!-- 搜索 -->
+  <!-- 搜索 + 栏目名 -->
   <div class="mb-4 flex items-center gap-2 border-b-2 border-[#D49A45] pb-2">
 	<span class="text-[#C02C2C] text-xl">•</span>
-	<h2 class="text-xl font-bold">素材合集</h2>
+	<h2 class="text-xl font-bold">聚宝阁</h2>
 	<input type="text" id="searchInput" placeholder="搜索 Input..." class="ml-auto bg-transparent border-none outline-none text-sm text-[#666] w-40">
   </div>
 
@@ -161,23 +204,32 @@
   </div>
 
   <!-- 底部 -->
-  <div class="mt-10 pt-5 border-t border-[#E0D5B8] text-center">
-	<p class="text-xs text-[#999]">
-📌 📌 收藏本站，下次打开迅雷app搜索 《花花共享》直达
-复制本站网址即可永久保存https://xa20.netlify.app</p>
-	  
+  <div class="mt-8 pb-4">
+	<div class="relative glass-panel rounded-2xl px-4 py-4 overflow-hidden">
+	  <div class="absolute top-0 left-0 w-full h-[3px]" style="background:linear-gradient(90deg,#C02C2C,#D49A45,#C02C2C)"></div>
+	  <p class="text-xs text-[#999] text-center leading-relaxed">
+收藏本站，下次打开迅雷app搜索 <span class="text-[#C02C2C] font-bold">《花花共享》</span> 直达<br>
+复制本站网址即可永久保存
+	  </p>
+	  <div class="flex gap-2 justify-center items-center flex-wrap mt-3">
+		<span class="bg-[#FDF8EC] border border-dashed border-[#D49A45] rounded-md px-3 py-1 text-[#4A3018] font-bold text-sm tracking-wider select-all">q.tbtxb.com</span>
+		<button id="copyBtn" class="btn-red px-3 py-1 rounded-md text-xs font-bold">📋 复制</button>
+		<button id="copyFullBtn" class="btn-gold px-3 py-1 rounded-md text-xs font-bold">🔗 完整</button>
+	  </div>
+	</div>
   </div>
 </div>
 
+<div id="toast"></div>
+
 <script>
-// 花瓣
+// ===== 花瓣 =====
 function createPetal() {
   const p = document.createElement('div');
   p.className = 'petal';
   p.style.left = Math.random()*100+'vw';
   const s = 10+Math.random()*10;
-  p.style.width = s+'px';
-  p.style.height = s+'px';
+  p.style.width = s+'px';  p.style.height = s+'px';
   p.style.background = ['#F8BBD0','#FCE4EC','#FFF9C4'][Math.floor(Math.random()*3)];
   p.style.animationDuration = (8+Math.random()*5)+'s';
   document.body.appendChild(p);
@@ -185,40 +237,128 @@ function createPetal() {
 }
 setInterval(createPetal, 800);
 
-// ✅ 资源数据（已修复 url + 去掉 confirm）
-const resourceData = [
-  { t:"单机游戏合集", s:"断网可玩", url:"https://pan.xunlei.com/s/VP2pOLeE-cBym3uJIKaFKhDsA1?pwd=v7z4#" },
-  { t:"天涯神贴", s:"电子书", url:"https://pan.xunlei.com/s/VOyt5uXrFoe8HH0Zc9-xSPqzA1?pwd=mcx8#" },
-  { t:"免费追剧app", s:"看剧无忧", url:"https://pan.xunlei.com/s/VP3doKJJUbNXTyBRNnrLgTkSA1?pwd=dkmr#" },
-  { t:"学习资料库", s:"电子课本", url:"https://pan.xunlei.com/s/VP3dozaGz-FP-OGEYM9S9cXMA1?pwd=znwn#" },
-  { t:"高清壁纸合集", s:"手机壁纸", url:"https://pan.xunlei.com/s/VP3dpqNKvu6X32VLAXZ5YiKEA1?pwd=2vmi#" },
-  { t:"中国历代名画大全", s:"名画", url:"https://pan.xunlei.com/s/VP3dr-Sx9Aal4TB0WPM53yDPA1?pwd=gk3i#" },
-  { t:"AI指令提示词", s:"AI提示词", url:"https://pan.xunlei.com/s/VOyt56j8ZspBs88sEvIkcSBuA1?pwd=tk32#" },
-  { t:"学霸笔记类资料汇总", s:"学霸笔记", url:"https://pan.xunlei.com/s/VP3dsYJL3hvB_p9AwONFUlzdA1?pwd=4y9q#" },
-  { t:"绝版古籍大全", s:"绝版电子书", url:"https://pan.xunlei.com/s/VP3dsxkmBHWoSkWQ9pzcYTnfA1?pwd=jmmj#" },
-  { t:"简历模板", s:"必备资源", url:"https://pan.xunlei.com/s/VP3dtB_931f4Uoe-M9WPnn-0A1?pwd=x3fi#" }
+/* =========================================================
+   资源数据 —— 统一格式：{ n, u, s, t }
+     n : 资源名称
+     u : 链接
+     s : 副标题（可留空 ""）
+     t : 分类（用于标签筛选，可留空 ""）
+   例：{n:"学习",u:"https://pan.xunlei.com/s/xxxx?pwd=xxxx#",s:"电子课本",t:"学习"}
+   ========================================================= */
+
+// ① 内置资源：所有人可见，直接往下追加即可
+const defaultResources = [
+  {n:"单机游戏合集",      u:"https://pan.xunlei.com/s/VP2pOLeE-cBym3uJIKaFKhDsA1?pwd=v7z4#", s:"断网可玩",     t:"游戏"},
+  {n:"天涯神贴",          u:"https://pan.xunlei.com/s/VOyt5uXrFoe8HH0Zc9-xSPqzA1?pwd=mcx8#",  s:"电子书",       t:"阅读"},
+  {n:"免费追剧app",       u:"https://pan.xunlei.com/s/VP3doKJJUbNXTyBRNnrLgTkSA1?pwd=dkmr#",  s:"看剧无忧",     t:"影视"},
+  {n:"学习资料库",        u:"https://pan.xunlei.com/s/VP3dozaGz-FP-OGEYM9S9cXMA1?pwd=znwn#",  s:"电子课本",     t:"学习"},
+  {n:"高清壁纸合集",      u:"https://pan.xunlei.com/s/VP3dpqNKvu6X32VLAXZ5YiKEA1?pwd=2vmi#",  s:"手机壁纸",     t:"素材"},
+  {n:"中国历代名画大全",  u:"https://pan.xunlei.com/s/VP3dr-Sx9Aal4TB0WPM53yDPA1?pwd=gk3i#",  s:"名画",         t:"素材"},
+  {n:"AI指令提示词",      u:"https://pan.xunlei.com/s/VOyt56j8ZspBs88sEvIkcSBuA1?pwd=tk32#",  s:"AI提示词",     t:"AI"},
+  {n:"学霸笔记类资料汇总",u:"https://pan.xunlei.com/s/VP3dsYJL3hvB_p9AwONFUlzdA1?pwd=4y9q#",  s:"学霸笔记",     t:"学习"},
+  {n:"绝版古籍大全",      u:"https://pan.xunlei.com/s/VP3dsxkmBHWoSkWQ9pzcYTnfA1?pwd=jmmj#",  s:"绝版电子书",   t:"阅读"},
+  {n:"简历模板",          u:"https://pan.xunlei.com/s/VP3dtB_931f4Uoe-M9WPnn-0A1?pwd=x3fi#",  s:"必备资源",     t:"办公"}
+  {n:"小学资料合集",u:"https://pan.baidu.com/s/1Qke7UWGDbKzWrpHX-5NGdg?pwd=u60j#",s:"",t:"学习"},
+  {n:"初中资料合集",u:"https://pan.baidu.com/s/1RrGjnk__w72YCeU3o5qBBg?pwd=n20m#",s:"",t:"学习"},
+  {n:"高中资料合集",u:"https://pan.baidu.com/s/1K1O5vADPPUo6Hu1Py9euVw?pwd=gr0h#",s:"",t:"学习"},
+  {n:"天涯神贴合集",u:"https://pan.xunlei.com/s/VOyt5uXrFoe8HH0Zc9-xSPqzA1?pwd=mcx8#",s:"",t:"学习"},
+  {n:"快乐开关",u:"https://pan.xunlei.com/s/VOyt5ZbOa7L3SIQZ-U5ZRHFGA1?pwd=cz7c##",s:"",t:"学习"},
+  {n:"Ai指令",u:"https://pan.xunlei.com/s/VOyt56j8ZspBs88sEvIkcSBuA1?pwd=tk32##",s:"",t:"学习"},
+  {n:"泡妞秘籍库",u:"https://pan.xunlei.com/s/VOyt4o0tYUX9FXoI4EyBNGSSA1?pwd=d2ef##",s:"",t:"学习"},
+  {n:"简历模板汇总",u:"https://pan.xunlei.com/s/VOyt3xPEyyRk8XQqXaSIiJZ6A1?pwd=zf8f##",s:"",t:"学习"},
+  {n:"撩妹技巧与策略",u:"https://pan.xunlei.com/s/VOyt3_8JGQuNXHyJPxQ-C2MAA1?pwd=e3yq##",s:"",t:"学习"},
+  {n:"单机游戏宝库",u:"https://pan.xunlei.com/s/VOyt2eAPkTrOdvsZiaplkcx2A1?pwd=j2k5#",s:"",t:"学习"},
+  {n:"美女游戏合集",u:"https://pan.quark.cn/s/f5fca1af89b6#",s:"",t:"学习"},
+  {n:"最全单机游戏宝库",u:"https://docs.qq.com/sheet/DVWtFT0ZOWWRTTnJF#",s:"",t:"学习"},
+  {n:"最新单机游戏",u:"https://pan.xunlei.com/s/VOm8ocHNFC4YCqLH_a2-Of5vA1?pwd=pa7a##",s:"",t:"学习"},
+  {n:"不联网就可以玩",u:"https://pan.xunlei.com/s/VOsPz1H-wFhh_AYIkmIAB69KA1?pwd=98vf##",s:"",t:"学习"},
+  {n:"免费追剧app",u:"https://pan.quark.cn/s/f6e8f07fa448#",s:"",t:"学习"},
+  {n:"美女跳舞视频",u:"https://pan.quark.cn/s/6f9d9eda65bd#",s:"",t:"学习"},
+  {n:"免费追剧软件",u:"https://pan.xunlei.com/s/VOkxcCUXIwJ1AM5IVWOHZm2CA1?pwd=gp2g##",s:"",t:"学习"},
+  {n:"Ai合集",u:"https://pan.quark.cn/s/56964b31ebb5#",s:"",t:"学习"},
+  {n:"剪辑全教程",u:"https://pan.quark.cn/s/44b5fdf101c7#",s:"",t:"学习"},
+  {n:"计算机编程类",u:"https://pan.quark.cn/s/4ca96b78754f#",s:"",t:"学习"},
+  {n:"健身瑜伽教程",u:"https://pan.quark.cn/s/71cc89640096#",s:"",t:"学习"},
+  {n:"生财有术",u:"https://pan.quark.cn/s/36e211546298#",s:"",t:"学习"},
+  {n:"实用软件工具包",u:"https://pan.quark.cn/s/6c4cbcc65feb#",s:"",t:"学习"},
+  {n:"Vip软件",u:"https://pan.quark.cn/s/cb3e6393aeff#",s:"",t:"学习"},
+  {n:"黑科技",u:"https://pan.quark.cn/s/d531af90c625#",s:"",t:"学习"},
+  {n:"永乐大典",u:"https://pan.quark.cn/s/bd8d9715d571#",s:"",t:"学习"},
+  {n:"完整学生学习资料",u:"https://pan.quark.cn/s/58c491858b64#",s:"",t:"学习"},
+  {n:"绝版古籍电子书合集（13大类）",u:"https://pan.quark.cn/s/e83889ecd59a#",s:"",t:"学习"},
+  {n:"四库全书",u:"https://pan.quark.cn/s/d09fd4f33cec#",s:"",t:"学习"},
+  {n:"优质电子书合集",u:"https://pan.quark.cn/s/645b33519639#",s:"",t:"学习"},
+  {n:"清明上河图",u:"https://pan.quark.cn/s/e3f92132b3c0#",s:"",t:"学习"},
+  {n:"ufo解密",u:"https://pan.quark.cn/s/6b5331569438#",s:"",t:"学习"},
+  {n:"古代名画",u:"https://pan.xunlei.com/s/VOsQ2F66CfizJ0oKE8ci8zG-A1?pwd=buj4##",s:"",t:"学习"},
+  {n:"中医古籍珍藏版",u:"https://pan.quark.cn/s/d9dec3400046#",s:"",t:"学习"},
+  {n:"天涯神贴",u:"https://pan.quark.cn/s/38f90a0deac9#",s:"",t:"学习"},
+  {n:"天涯神贴",u:"https://pan.quark.cn/s/38f90a0deac9#",s:"",t:"学习"},
+  {n:"王阳明心学",u:"https://pan.quark.cn/s/8ac4699cd058#",s:"",t:"学习"}
 ];
 
+// ② localStorage 追加：仅本机可见，刷新不丢
+const LS_KEY = 'quwan_extra_resources';
+function loadExtra(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveExtra(arr){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); } catch(e){}
+}
+function loadResources(){ return [...defaultResources, ...loadExtra()]; }
+
+// ③ 外置 resources.json：真正无限添加，格式同为 [{n,u,s,t}]，HTML 不用改
+fetch('resources.json').then(r=>r.json()).then(list=>{
+  if(Array.isArray(list)){
+	list.forEach(i=>{ if(i.n && i.u) defaultResources.push({n:i.n,u:i.u,s:i.s||"",t:i.t||""}); });
+	resourceData = loadResources(); cur = 1; render();
+  }
+}).catch(()=>{/* 没有就忽略 */});
+
+// 无限添加：同样传 {n,u,s,t}
+function addResource(obj){
+  const item = (typeof obj === 'string')
+	? { n:obj, u:'#', s:'', t:'' }                 // 兼容只传名字
+	: { n:obj.n, u:obj.u||'#', s:obj.s||'', t:obj.t||'' };
+  if(!item.n) return;
+  const all = loadExtra();
+  all.push(item);
+  saveExtra(all);
+  resourceData = loadResources();
+  cur = 1; render();
+}
+window.addResource = addResource;
+// 控制台用法：addResource({n:"学习",u:"https://pan.xunlei.com/s/xxxx?pwd=xxxx#",s:"电子课本",t:"学习"})
+
+let resourceData = loadResources();
 const pageSize = 8;
 let cur = 1, list = [...resourceData];
+
+// 仅搜索筛选（不做分类标签）
+function applyFilter(){
+  const k = document.getElementById('searchInput').value.toLowerCase();
+  list = !k ? [...resourceData]
+	: resourceData.filter(i=>(i.n||'').toLowerCase().includes(k) || (i.s||'').toLowerCase().includes(k));
+}
 
 function render(){
   const wrap = document.getElementById('resourceList');
   const start = (cur-1)*pageSize;
   const data = list.slice(start, start+pageSize);
-  
-  wrap.innerHTML = data.map((i, idx) => {
+
+  wrap.innerHTML = data.length ? data.map((i, idx) => {
 	const isRed = (start+idx)%4 < 2;
 	return `
 	  <div class="res-card p-4 rounded-lg flex flex-col h-full">
-		<h4 class="font-bold text-[#4A3018] text-base">${i.t}</h4>
-		<p class="text-xs text-[#888] mt-1 mb-4">（${i.s}）</p>
-		<a href="${i.url}" target="_blank" class="${isRed?'btn-red':'btn-gold'} block w-full text-center py-1.5 rounded text-sm font-bold mt-auto">
-		  ${isRed?'领取券':'获取资源'}
+		<h4 class="font-bold text-[#4A3018] text-base">${i.n}</h4>
+		<p class="text-xs text-[#888] mt-1 mb-4">${i.s ? '（'+i.s+'）' : ''}</p>
+		<a href="${i.u}" target="_blank" class="${isRed?'btn-red':'btn-gold'} block w-full text-center py-1.5 rounded text-sm font-bold mt-auto">
+		  获取资源
 		</a>
 	  </div>`;
-  }).join('');
-  
+  }).join('') : `<p class="col-span-full text-center text-sm text-[#999] py-8">暂无资源</p>`;
+
   const tp = Math.max(1, Math.ceil(list.length/pageSize));
   document.getElementById('pageInfo').innerText = `第${cur}页/${tp}页`;
   document.getElementById('prevBtn').disabled = cur<=1;
@@ -226,14 +366,37 @@ function render(){
 }
 
 document.getElementById('searchInput').addEventListener('input', e=>{
-  const k = e.target.value.toLowerCase();
-  list = resourceData.filter(i=>i.t.includes(k)||i.s.includes(k));
-  cur=1; render();
+  cur = 1; applyFilter(); render();
 });
-
 document.getElementById('prevBtn').onclick = ()=>{ if(cur>1){cur--;render()} };
 document.getElementById('nextBtn').onclick = ()=>{ const tp=Math.ceil(list.length/pageSize); if(cur<tp){cur++;render()} };
 
+// 复制
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg || '已复制到剪贴板';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1600);
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+	const ta = document.createElement('textarea');
+	ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+	document.body.appendChild(ta); ta.select();
+	try{ document.execCommand('copy'); document.body.removeChild(ta); return true; }
+	catch(_){ document.body.removeChild(ta); return false; }
+  }
+}
+document.getElementById('copyBtn').onclick = async ()=>{
+  showToast(await copyText('q.tbtxb.com') ? '已复制 q.tbtxb.com' : '复制失败，请手动复制');
+};
+document.getElementById('copyFullBtn').onclick = async ()=>{
+  showToast(await copyText('https://q.tbtxb.com') ? '已复制完整网址' : '复制失败，请手动复制');
+};
+
+
+applyFilter();
 render();
 </script>
 </body>
