@@ -136,6 +136,12 @@
   </div>
 </div>
 
+<!-- 顶部永久收藏条 -->
+<div class="bg-[#FFFAF0] border-b border-[#E0D5B8] px-5 py-2 flex items-center justify-center gap-2 text-xs">
+  <span class="text-[#C02C2C] font-bold">🔖 收藏本站，永久免费</span>
+  <button id="topCopyBtn" class="btn-red px-3 py-1 rounded-md text-xs font-bold">📋 一键复制网址</button>
+</div>
+
 <!-- 古风大横幅 -->
 <div class="hero-bg h-[280px] w-full flex items-center px-8 relative overflow-hidden">
   <div class="relative z-10 w-2/3">
@@ -154,9 +160,8 @@
 <!-- 主体内容 -->
 <div class="flex-1 px-5 py-5 max-w-6xl mx-auto w-full -mt-10 relative z-20">
 
-  <!-- 双入口 -->
-  <div class="grid md:grid-cols-2 gap-4 mb-4">
-	<!-- 外卖红包 -->
+  <!-- 单入口：外卖红包（每日资源更新汇总已移除） -->
+  <div class="mb-4">
 	<div class="glass-panel rounded-xl p-4 flex items-center justify-between gap-3">
 	  <div class="flex items-center gap-3">
 		<div class="bg-[#D49A45] text-white w-10 h-10 rounded-lg flex items-center justify-center text-xl">🧧</div>
@@ -168,20 +173,6 @@
 	  </div>
 	  <a href="http://tbm20.cn" target="_blank" class="btn-coupon btn-red px-6 py-2 rounded-lg text-sm font-bold shadow-md whitespace-nowrap self-center">
 		领取<span class="emo">🧧</span>
-	  </a>
-	</div>
-
-	<!-- 每日资源更新汇总 -->
-	<div class="glass-panel rounded-xl p-4 flex items-center justify-between gap-3">
-	  <div class="flex items-center gap-3">
-		<div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-base" style="background:linear-gradient(135deg,#C02C2C,#8E1F1F);box-shadow:0 2px 6px rgba(192,44,44,.35);letter-spacing:1px">聚宝</div>
-		<div>
-		  <div class="font-bold text-[#C02C2C]">每日资源更新汇总</div>
-		  <div class="text-xs text-[#C02C2C] font-bold mt-0.5">⚡ 永久有效 · 珍贵资源速存</div>
-		</div>
-	  </div>
-	  <a href="https://link3.cc/love77" target="_blank" class="btn-red px-6 py-2 rounded-lg text-sm font-bold shadow-md whitespace-nowrap self-center">
-		领取
 	  </a>
 	</div>
   </div>
@@ -393,6 +384,9 @@ document.getElementById('copyBtn').onclick = async ()=>{
 };
 document.getElementById('copyFullBtn').onclick = async ()=>{
   showToast(await copyText('https://q.tbtxb.com') ? '已复制完整网址' : '复制失败，请手动复制');
+};
+document.getElementById('topCopyBtn').onclick = async ()=>{
+  showToast(await copyText('https://q.tbtxb.com') ? '已复制网址，快收藏吧 🔖' : '复制失败，请手动复制');
 };
 
 
